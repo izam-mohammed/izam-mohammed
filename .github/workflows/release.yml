@@ -1,0 +1,35 @@
+# A version tag (v0.1.0) runs the security scan, then creates the GitHub
+# release. A leaked secret fails the scan, and then there is no release.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions: {}
+
+jobs:
+  scan:
+    permissions:
+      contents: read
+    uses: izam-mohammed/.github/.github/workflows/security-scan.yml@f70db1b99c495ebe9c560b0ce34bde1a385f38fb # main
+    with:
+      ecosystem: shell
+
+  release:
+    needs: scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          jq -n --arg tag "$TAG" '{tag_name: $tag, name: $tag, generate_release_notes: true}' |
+            curl -sSf -X POST "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases" \
+              -H "Authorization: Bearer $GH_TOKEN" \
+              -H 'Accept: application/vnd.github+json' \
+              --data @- -o /dev/null

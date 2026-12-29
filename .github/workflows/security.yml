@@ -1,9 +1,9 @@
+# The shared security scan, run by hand (Actions tab, Security, Run workflow).
+# A release runs the same scan by itself, see release.yml.
 name: Security
 
 on:
-  pull_request:
-  schedule:
-    - cron: '17 3 * * 1'
+  workflow_dispatch:
 
 permissions: {}
 
@@ -11,7 +11,6 @@ jobs:
   scan:
     permissions:
       contents: read
-      pull-requests: write
-    uses: izam-mohammed/.github/.github/workflows/security-scan.yml@ce1b7cc9c4298348fd0020825e2c0ecbb17bd32f # main
+    uses: izam-mohammed/.github/.github/workflows/security-scan.yml@f70db1b99c495ebe9c560b0ce34bde1a385f38fb # main
     with:
       ecosystem: shell
