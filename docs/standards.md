@@ -2,15 +2,16 @@
 
 There is no single local command yet. Locally, `pre-commit run
 --all-files` runs the hooks below once installed with `pre-commit
-install`; in CI only the security gate runs. `plans/02-quality-gates.md`
-lands `sh scripts/check.sh` and runs it on every PR.
+install`; in CI only the security gate runs, before a release or by hand.
+`plans/02-quality-gates.md` lands `sh scripts/check.sh` and runs it on
+every PR.
 
 ## Toolchain
 
 | What | Version | Pinned in |
 | --- | --- | --- |
 | pre-commit hooks | gitleaks v8.30.1, pre-commit-hooks v6.0.0 | `.pre-commit-config.yaml` |
-| Shared security gate | `izam-mohammed/.github` at `ce1b7cc` | `.github/workflows/security.yml` |
+| Shared security gate | `izam-mohammed/.github`, by commit SHA | `.github/workflows/security.yml`, `.github/workflows/release.yml` |
 
 ## Checks
 
@@ -18,7 +19,7 @@ lands `sh scripts/check.sh` and runs it on every PR.
 | --- | --- | --- | --- | --- |
 | Secret scan (local) | gitleaks, `detect-private-key` | `.pre-commit-config.yaml` | `pre-commit run --all-files` | no findings |
 | Hygiene (local) | pre-commit-hooks: large files, merge and case conflicts, end of file, trailing whitespace | `.pre-commit-config.yaml` | same | no changes made |
-| Security gate (CI) | gitleaks (blocks), osv-scanner, semgrep `p/bash`, zizmor (report) | `.github/workflows/security.yml` | runs on every PR and weekly | stage 1 green |
+| Security gate (CI) | gitleaks (blocks), osv-scanner, semgrep `p/bash`, zizmor (report) | `.github/workflows/release.yml`, `.github/workflows/security.yml` | runs on a `v*` tag, or by hand | stage 1 green |
 | Dependency audit | osv-scanner in the gate | | | nothing to scan: no packages |
 | Tests | not applicable | | | no program code |
 
@@ -35,8 +36,9 @@ lands `sh scripts/check.sh` and runs it on every PR.
 
 ## CI
 
-`.github/workflows/security.yml` on every pull request and Mondays 03:17
-UTC; `permissions: {}` at the top, granted per job. Dependabot updates
+`.github/workflows/release.yml` on a `v*` tag, the security gate and then
+the GitHub release; `.github/workflows/security.yml`, the same gate by hand;
+`permissions: {}` at the top, granted per job. Dependabot updates
 actions weekly.
 
 ## Decided
